@@ -24,7 +24,11 @@ import { TextField } from "../components/TextField";
 import { Ionicons } from "../components/icons";
 import { useI18n, type Language } from "../i18n";
 import type { RootStackParamList } from "../navigation/types";
-import { useConnections, type SavedNode } from "../store/connections";
+import {
+  TRON_PRODUCT_CODE,
+  useConnections,
+  type SavedNode,
+} from "../store/connections";
 import {
   radius,
   spacing,
@@ -275,22 +279,30 @@ export function SettingsScreen() {
                 (node) => node.productCode === product.code,
               );
               const expanded = expandedProducts[product.code] === true;
+              const isTron = product.code === TRON_PRODUCT_CODE;
+              const isAdapting = product.builtIn && !isTron;
               return (
                 <View key={product.code} style={styles.productBlock}>
-                  <View style={styles.productRow}>
+                  <View
+                    style={[
+                      styles.productRow,
+                      isAdapting && styles.productRowDisabled,
+                    ]}
+                  >
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityState={{ expanded }}
+                      accessibilityState={{ expanded, disabled: isAdapting }}
                       accessibilityLabel={format(
                         expanded
                           ? "收起产品：{name}"
                           : "展开产品：{name}",
                         { name: product.name },
                       )}
+                      disabled={isAdapting}
                       onPress={() => toggleProduct(product.code)}
                       style={({ pressed }) => [
                         styles.productMain,
-                        pressed && styles.pressed,
+                        pressed && !isAdapting && styles.pressed,
                       ]}
                     >
                       <View style={styles.productIcon}>
@@ -302,11 +314,26 @@ export function SettingsScreen() {
                       </View>
                       <View style={styles.productText}>
                         <View style={styles.productNameRow}>
-                          <Text style={styles.productName} numberOfLines={1}>
+                          <Text
+                            style={[
+                              styles.productName,
+                              isAdapting && styles.productNameDisabled,
+                            ]}
+                            numberOfLines={1}
+                          >
                             {product.name}
                           </Text>
                           {product.builtIn ? (
-                            <Badge label={t("内置")} tone="accent" />
+                            <Badge
+                              label={t("内置")}
+                              tone={isAdapting ? "muted" : "accent"}
+                            />
+                          ) : null}
+                          {isTron ? (
+                            <Badge label={t("已适配")} tone="success" />
+                          ) : null}
+                          {isAdapting ? (
+                            <Badge label={t("适配中")} tone="muted" />
                           ) : null}
                         </View>
                         <Text style={styles.productMeta} numberOfLines={1}>
@@ -488,6 +515,10 @@ const createStyles = (c: Palette) =>
       backgroundColor: c.surfaceAlt,
       overflow: "hidden",
     },
+    productRowDisabled: {
+      backgroundColor: c.surface,
+      opacity: 0.55,
+    },
     productMain: {
       flex: 1,
       flexDirection: "row",
@@ -523,6 +554,9 @@ const createStyles = (c: Palette) =>
       ...typography.bodyStrong,
       fontSize: 14,
       flexShrink: 1,
+    },
+    productNameDisabled: {
+      color: c.muted,
     },
     productMeta: {
       color: c.muted,

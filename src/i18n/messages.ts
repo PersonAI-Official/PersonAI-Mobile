@@ -221,6 +221,8 @@ export const enMessages: Record<string, string> = {
   "，默认个人助手": ", main PersonAI",
 
   // Drawer and settings (added with the app shell).
+  "已适配": "Supported",
+  "适配中": "Adapting",
   "移动端偏好、语言与产品定义":
     "Mobile preferences, language and product definitions",
   "主题、语言与产品定义": "Theme, language and products",
