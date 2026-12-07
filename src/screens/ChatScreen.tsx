@@ -84,6 +84,7 @@ import {
   nativeUserInputBatchAnswer,
   nativeUserInputRequests,
   openAguiProtocolRunCodes,
+  parseAsyncTaskNotice,
   pendingApprovalRequests,
   type AguiRunNotice,
   type ChatA2uiActionHandler,
@@ -355,7 +356,7 @@ async function prepareImageFile(
 export function ChatScreen({ navigation, route }: Props) {
   const { palette } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const { t, format } = useI18n();
+  const { t, format, language } = useI18n();
   const {
     status: sessionStatus,
     error: sessionError,
@@ -2768,6 +2769,8 @@ export function ChatScreen({ navigation, route }: Props) {
                         />
                       ) : null}
                       {item.role === "USER" &&
+                      item.provenance?.sender.kind.toUpperCase() !== "SYSTEM" &&
+                      !parseAsyncTaskNotice(item, language) &&
                       item.runId &&
                       !item.interactionResponse ? (
                         <View style={styles.steerBadge}>
@@ -2780,6 +2783,7 @@ export function ChatScreen({ navigation, route }: Props) {
                         </View>
                       ) : null}
                       <AgentMessageBubble
+                        locale={language}
                         message={item}
                         onA2UIAction={handleA2UIAction}
                         runtime={a2uiSession}
